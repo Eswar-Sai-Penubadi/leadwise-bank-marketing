@@ -1,5 +1,7 @@
 # LeadWise | Term deposit lead scoring
 
+[**Adjust the call budget**](https://eswar-sai-penubadi.github.io/Eswar-Sai-Penubadi/#leads) · [Download evaluation data](https://github.com/Eswar-Sai-Penubadi/leadwise-bank-marketing/releases/download/v1.0.0/evaluation.csv) · [Release v1.0.0](https://github.com/Eswar-Sai-Penubadi/leadwise-bank-marketing/releases/tag/v1.0.0)
+
 Which customers would you call if you could reach only one in ten? LeadWise compares three ranking models on historical bank marketing records and lets you experiment with the cost and capacity of a calling campaign.
 
 On the final 8,238 records, **521 of the 824 highest-ranked customers subscribed**. Their 63.23% subscription rate was 2.05 times the overall rate of 30.83%.
