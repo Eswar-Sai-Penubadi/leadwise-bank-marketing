@@ -1,0 +1,52 @@
+name: Verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish the verified v1.0.0 snapshot and its demo files
+        default: false
+
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m src.prepare
+      - run: python -m pytest -q
+      - run: mkdir -p demo && cp reports/evaluation.csv demo/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: demo/
+          if-no-files-found: error
+  release:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo
+          path: demo
+      - name: Publish tested snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 demo/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "LeadWise v1.0.0" \
+            --notes "Evaluate lead rankings over successive time windows. Download the model comparison table for the original holdout."

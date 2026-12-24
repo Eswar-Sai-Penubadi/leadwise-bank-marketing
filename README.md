@@ -22,6 +22,20 @@ The first 24,712 rows train the models. The next 8,238 select a model by respons
 
 The winning model’s test ROC AUC was 0.580. Only 521 of 2,540 subscribers fell in its top tenth. The subscription rate shifted substantially over time, so campaign returns based on predicted probabilities are illustrative. Measuring additional sales would require a controlled campaign.
 
+## When the response rate shifts
+
+The [five-window backtest](examples/rolling.csv) refits logistic regression on a growing prefix of the original UCI records. Each following tenth is scored before its labels enter training. This retrospective diagnostic uses a fixed C of 2, selected in the original experiment.
+
+| Window | Mean score | Actual response | Top tenth response |
+| --- | ---: | ---: | ---: |
+| 1 | 4.97% | 5.46% | 6.55% |
+| 2 | 5.08% | 10.15% | 16.99% |
+| 3 | 6.31% | 11.99% | 25.97% |
+| 4 | 8.06% | 15.73% | 31.07% |
+| 5 | 20.16% | 45.93% | 74.27% |
+
+In the final window the ranking still separated likely subscribers, while the average score understated the observed rate by **25.77 percentage points**. A campaign budget based on raw probabilities would need recalibration and a fresh evaluation period. Run `python -m src.rolling` after data preparation.
+
 ## Run locally
 
 Use Python 3.13 and [uv](https://docs.astral.sh/uv/). Run these commands from a terminal on macOS or Linux.
